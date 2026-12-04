@@ -70,47 +70,101 @@ Initial retrieval Hit@5 and Recall@5 were 100% on 12 authored questions; initial
 
 The notebook development scores are also available in [evaluation results](results/performance_comparison.csv).
 
-## Local setup
+## Download and run Healthify AI
 
-Python 3.11 is recommended for deployment; the application was also manually tested on Windows with Python 3.14.
+### 1. Download the project
+
+Choose either option:
+
+- **Without Git:** click the green **Code** button on the repository page, select **Download ZIP**, and extract the entire archive. Alternatively, [download the project ZIP directly](https://github.com/MehralRao/Healthify-AI/archive/refs/heads/main.zip). Open the extracted project folder in VS Code.
+- **With Git:** run the following commands:
 
 ```bash
 git clone https://github.com/MehralRao/Healthify-AI.git
 cd Healthify-AI
+```
+
+Keep the folder structure intact. There is no need to download every file separately.
+
+### 2. Install dependencies
+
+Python 3.11 is recommended. Open a terminal in the project folder and create a virtual environment:
+
+```bash
 python -m venv .venv
 ```
 
-Activate the virtual environment on Windows PowerShell:
+Windows PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m spacy download en_core_web_sm
-Copy-Item .env.example .env
 ```
 
-Set your own API keys in the local `.env` file:
+If PowerShell blocks activation, use the virtual environment's Python executable directly or enable script execution for this terminal session only with `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`.
+
+macOS / Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+Install the required libraries and spaCy model:
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m spacy download en_core_web_sm
+```
+
+### 3. Configure API credentials
+
+Create a file named `.env` in the project root by copying `.env.example`. Obtain your own [Groq API key](https://console.groq.com/keys) and, optionally, a free [USDA FoodData Central API key](https://fdc.nal.usda.gov/api-key-signup/).
 
 ```dotenv
 GROQ_API_KEY=your_groq_api_key
 USDA_API_KEY=DEMO_KEY
 ```
 
-A registered free USDA key is preferable for higher request limits. Never commit real keys or private health information.
+Replace the Groq placeholder with your actual key. Replace DEMO_KEY with a registered USDA key for higher request limits. Never publish the .env file. API quotas and model availability may change.
 
-If `knowledge_base/medical_index.faiss` is not already present, build it once from the included ordered chunks using the original embedding and indexing approach:
+### 4. Prepare the medical index
+
+The repository includes the ordered medical chunks and medical knowledge snapshot. If `knowledge_base/medical_index.faiss` is included in your download, use it with the corresponding chunks. If it is absent, generate it locally:
 
 ```bash
 python build_index.py
 ```
 
-Then start the application:
+The embedding model downloads on first use. Building the index does not require training a model or a Groq API key.
+
+### 5. Launch and use the website
 
 ```bash
 python app.py
 ```
 
-Open http://127.0.0.1:5000. The embedding model may download during the first launch.
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser. Keep the terminal running while using the application.
+
+Ask a fictional health or nutrition question, inspect the retrieved sources and extracted symptoms in the analysis panel, start a new conversation or optionally save demo chats on your device. Press Ctrl+C in the terminal to stop the server.
+
+No Google Colab or Gradio runtime is required. An internet connection is needed for live API requests and initial model downloads.
+
+## Project files
+
+| File or folder | Purpose |
+| --- | --- |
+| [app.py](app.py) | Flask web server and chat API |
+| [healthify_engine.py](healthify_engine.py) | RAG, NLP, safety rules and nutrition integration |
+| [templates/](templates/) and [static/](static/) | Website interface |
+| [knowledge_base/](knowledge_base/) | Medical text, chunk metadata and vector-index location |
+| [build_index.py](build_index.py) | Rebuild the vector index if needed |
+| [notebooks/Healthify_AI_V2.ipynb](notebooks/Healthify_AI_V2.ipynb) | Research and evaluation notebook; optional for running the website |
+| [results/](results/) | Development evaluation results |
+| [requirements.txt](requirements.txt) | Python dependencies |
+| [.env.example](.env.example) | API credential template |
+| [render.yaml](render.yaml) | Experimental cloud deployment configuration |
+
+The notebook is provided for research transparency. Running every notebook cell or retraining a model is not required to use the standalone application.
 
 ## Example questions
 
