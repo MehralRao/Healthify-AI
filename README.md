@@ -68,9 +68,11 @@ The following results are from small, manually authored notebook development tes
 
 Initial retrieval Hit@5 and Recall@5 were 100% on 12 authored questions; initial tool selection was correct on 7/7 examples. The improved rules were tuned on the original cases. A separate set of 12 additional safety examples yielded 91.67% accuracy and 85.71% recall before subsequent web-app changes. The final application has not been independently reevaluated on a representative clinical dataset.
 
+The notebook development scores are also available in [evaluation results](results/performance_comparison.csv).
+
 ## Local setup
 
-The following instructions apply once the application files and matching knowledge artifacts have been uploaded.
+Python 3.11 is recommended for deployment; the application was also manually tested on Windows with Python 3.14.
 
 ```bash
 git clone https://github.com/MehralRao/Healthify-AI.git
@@ -96,6 +98,14 @@ USDA_API_KEY=DEMO_KEY
 
 A registered free USDA key is preferable for higher request limits. Never commit real keys or private health information.
 
+If `knowledge_base/medical_index.faiss` is not already present, build it once from the included ordered chunks using the original embedding and indexing approach:
+
+```bash
+python build_index.py
+```
+
+Then start the application:
+
 ```bash
 python app.py
 ```
@@ -112,7 +122,7 @@ Open http://127.0.0.1:5000. The embedding model may download during the first la
 
 ## Project status
 
-The application has been manually tested locally. Repository source files, notebook, evaluation graphs and knowledge artifacts are pending upload. Cloud deployment is pending; there is no live public application URL yet.
+Healthify AI V2.2 is a locally tested, standalone Flask research prototype. Cloud deployment is not yet available. The included index-building utility supports reproducible local setup.
 
 ## Limitations and privacy
 
