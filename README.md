@@ -12,6 +12,43 @@ A full-stack educational AI application combining retrieval-augmented generation
 
 Healthify AI began as a collaborative academic project. V2.2 is an individual extension that replaces the earlier classification-focused approach with a source-grounded conversational assistant. It connects an LLM to a medical knowledge base and USDA nutrition data, with a dedicated interface for inspecting retrieved sources and extracted symptoms.
 
+## Website preview
+
+Actual interface screenshots from local demonstration of Healthify AI V2.2.
+
+### Home and conversational interface
+
+![Healthify AI homepage in dark mode](screenshots/homepage.webp)
+
+![Basic greeting without an external tool call](screenshots/greeting.webp)
+
+### Medical knowledge retrieval
+
+![Diabetes information with medical search and source references](screenshots/medical_query.webp)
+
+The transparency panel displays the selected retrieval tool and retrieved references.
+
+### Nutrition and meal guidance
+
+![Illustrative balanced lunch suggestion with a nutrition reference](screenshots/meal_guidance.webp)
+
+This example demonstrates general meal guidance, not a live USDA nutrient comparison or personalized diet plan.
+
+### Experimental safety screening
+
+![Safety warning for a fictional severe chest pain query](screenshots/safety_alert.webp)
+
+The example demonstrates a rule-triggered warning and symptom extraction, not validated emergency triage.
+
+### Light and dark themes
+
+<p align="center">
+  <img src="screenshots/light_sidebar.webp" alt="Light theme conversation sidebar" width="200">
+  <img src="screenshots/dark_sidebar.webp" alt="Dark theme conversation sidebar" width="200">
+</p>
+
+Conversation navigation, rename/delete controls and optional browser-local storage.
+
 ## Key features
 
 - **Medical RAG:** hybrid semantic and keyword retrieval from MedlinePlus.
