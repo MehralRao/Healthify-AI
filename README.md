@@ -105,6 +105,10 @@ The following results are from small, manually authored notebook development tes
 
 Initial retrieval Hit@5 and Recall@5 were 100% on 12 authored questions; initial tool selection was correct on 7/7 examples. The improved rules were tuned on the original cases. A separate set of 12 additional safety examples yielded 91.67% accuracy and 85.71% recall before subsequent web-app changes. The final application has not been independently reevaluated on a representative clinical dataset.
 
+![System evaluation](results/system_evaluation.png)
+
+![Baseline versus improved development performance](results/performance_comparison.webp)
+
 The notebook development scores are also available in [evaluation results](results/performance_comparison.csv).
 
 ## Download and run Healthify AI
