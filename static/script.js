@@ -1,0 +1,30 @@
+const $ = id => document.getElementById(id);
+const KEY = 'healthify.saved.v1';
+let chats = [], active = null, busy = false;
+const welcome = $('welcome').cloneNode(true);
+function read(key){try{return localStorage.getItem(key)}catch{return null}}
+function write(key,value){try{localStorage.setItem(key,value);return true}catch{return false}}
+function remove(key){try{localStorage.removeItem(key)}catch{}}
+$('saveChats').checked = read('healthify.optin') === 'yes';
+if ($('saveChats').checked) {try{const d=JSON.parse(read(KEY)||'{}');chats=Array.isArray(d.chats)?d.chats:[];active=chats.some(c=>c.id===d.active)?d.active:null}catch{}}
+if(read('healthify.theme')==='dark')document.body.classList.add('dark');
+function persist(){if($('saveChats').checked){if(!write(KEY,JSON.stringify({chats,active}))) $('saveChats').title='Browser storage unavailable or full';}else remove(KEY);}
+function current(){return chats.find(c=>c.id===active)}
+function renderMarkdown(el,text){
+  let t=String(text||'').replace(/\*\*[ \t]*([^*\n]+?)[ \t]*\*\*/g,(_,v)=>'**'+v.trim()+'**').replace(/(\*\*[^*\n]+\*\*)(?=[A-Za-z(])/g,'$1 ');
+  el.classList.add('markdown-content');
+  if(window.marked&&window.DOMPurify){el.innerHTML=DOMPurify.sanitize(marked.parse(t,{gfm:true,breaks:false}),{FORBID_TAGS:['img','iframe','style','form','input'],FORBID_ATTR:['style']});for(const a of el.querySelectorAll('a')){try{const u=new URL(a.getAttribute('href'));if(u.protocol!=='https:'||!['medlineplus.gov','fdc.nal.usda.gov'].includes(u.hostname)){a.removeAttribute('href');continue}a.target='_blank';a.rel='noopener noreferrer'}catch{a.removeAttribute('href')}}}else el.textContent=t;
+}
+function bubble(role,text){const box=document.createElement('div');box.className='bubble '+role;const label=document.createElement('strong');label.textContent=role==='user'?'YOU':'HEALTHIFY AI';const content=document.createElement('div');if(role==='assistant')renderMarkdown(content,text);else content.textContent=text;box.append(label,content);$('chat').append(box);$('chat').scrollTop=$('chat').scrollHeight;return content;}
+function analysis(d){$('tool').textContent=d?(d.mode==='safety_alert'?'Safety alert':(d.tools_used||[]).join(', ')||'No external tool'):'No request yet';$('symptoms').textContent=d?JSON.stringify(d.symptoms||{},null,2):'—';$('sources').replaceChildren();for(const s of d?.sources||[]){try{const u=new URL(s.url);if(u.protocol!=='https:'||!['medlineplus.gov','fdc.nal.usda.gov'].includes(u.hostname))continue;const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=s.title||u.hostname;$('sources').append(a)}catch{}}if(!$('sources').children.length)$('sources').textContent=d?'No source references available.':'Sources appear here.';}
+function historyList(){const list=$('chatList');list.replaceChildren();for(const c of [...chats].reverse()){const row=document.createElement('div');row.className='history-row'+(c.id===active?' active':'');const title=document.createElement('button');title.className='chat-title';title.textContent=c.title;title.title=c.title;title.onclick=()=>{if(busy)return;active=c.id;show();persist()};const rename=document.createElement('button');rename.textContent='✎';rename.title='Rename conversation';rename.onclick=()=>{if(busy)return;const t=prompt('Conversation title',c.title);if(t?.trim()){c.title=t.trim().slice(0,80);historyList();persist()}};const del=document.createElement('button');del.textContent='×';del.title='Delete conversation';del.onclick=()=>{if(busy||!confirm('Delete this conversation?'))return;chats=chats.filter(x=>x.id!==c.id);if(active===c.id){active=null;show()}historyList();persist()};row.append(title,rename,del);list.append(row)}$('deleteAll').disabled=busy||!chats.length;}
+function show(){const c=current();$('chat').replaceChildren();if(!c||!c.messages.length){$('chat').append(welcome.cloneNode(true));analysis(null)}else{for(const m of c.messages)bubble(m.role,m.content);analysis(c.last||null)}historyList();}
+async function send(q){q=q.trim();if(busy||!q)return;busy=true;$('send').disabled=true;$('send').textContent='Thinking…';$('message').value='';$('welcome')?.remove();let c=current();if(!c){c={id:Date.now().toString(36)+Math.random().toString(36).slice(2),title:q.slice(0,58),messages:[]};chats.push(c);active=c.id}const context=c.messages.slice(-8);bubble('user',q);const pending=bubble('assistant','Retrieving information…');try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,history:context})});const d=await r.json();if(!r.ok)throw Error(d.error||'Request failed');const answer=d.answer||'No answer received.';renderMarkdown(pending,answer);c.messages.push({role:'user',content:q},{role:'assistant',content:answer});c.last={mode:d.mode,tools_used:d.tools_used,symptoms:d.symptoms,sources:d.sources};analysis(c.last);persist()}catch(e){pending.textContent=e.message||'Service unavailable.';analysis(null)}finally{busy=false;$('send').disabled=false;$('send').textContent='Send ↑';historyList();$('chat').scrollTop=$('chat').scrollHeight;$('message').focus()}}
+$('form').onsubmit=e=>{e.preventDefault();send($('message').value)};
+$('message').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send($('message').value)}});
+document.addEventListener('click',e=>{const b=e.target.closest('.prompt');if(b)send(b.dataset.q)});
+$('clear').onclick=()=>{if(busy)return;active=null;show();persist()};
+$('saveChats').onchange=()=>{if($('saveChats').checked){if(!confirm('Save fictional demo conversations on this browser? Do not store private health information.')){$('saveChats').checked=false;return}write('healthify.optin','yes')}else{remove('healthify.optin');remove(KEY)}persist()};
+$('deleteAll').onclick=()=>{if(busy||!confirm('Delete all conversations from this browser and current session?'))return;chats=[];active=null;remove(KEY);show();persist()};
+$('theme').onclick=()=>{document.body.classList.toggle('dark');write('healthify.theme',document.body.classList.contains('dark')?'dark':'light')};
+show();
