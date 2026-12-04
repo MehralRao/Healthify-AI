@@ -1,0 +1,9 @@
+{
+    "Retrieval Hit@5": 100,
+    "Retrieval Recall@5": 100,
+    "Symptom Extraction": 90,
+    "Negation Detection": 100,
+    "Safety Screening": 70.58823529411765,
+    "Safety Recall": 70,
+    "Tool Selection": 100
+}
